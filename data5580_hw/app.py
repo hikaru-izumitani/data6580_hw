@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request
 
+from data5580_hw.gateways import mlflow_gateway
 from data5580_hw.routes import init_blueprints
 from data5580_hw.services.database.database_client import init_db
 
@@ -29,10 +30,12 @@ def create_app():
         return jsonify({'message': 'Hello World!'})
 
     init_blueprints(app)
+    mlflow_gateway.mlflow_gateway.init_app(app)
 
     return app
 
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True)
+    #app.run(debug=True)
+    app.run(debug=True, use_reloader=False)
