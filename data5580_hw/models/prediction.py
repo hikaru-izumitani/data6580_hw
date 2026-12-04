@@ -19,7 +19,7 @@ def get_id() -> str:
 class Model(object):
     name: str
     version: str
-    type: str = None
+    type: Optional[str] = None
     threshold: Optional[float] = None
     updated: Optional[datetime] = field(default_factory=datetime.now)
     created: Optional[datetime] = field(default_factory=datetime.now)

@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Debug Flask app",
+        "type": "debugpy",
+        "request": "launch",
+        "module": "data5580_hw.app",
+        "cwd": "${workspaceFolder}",
+        "jinja": true,
+        "justMyCode": true
+      }
+    ]
+  }

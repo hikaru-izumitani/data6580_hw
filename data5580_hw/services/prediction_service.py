@@ -1,6 +1,7 @@
 from asyncio.log import logger
 from typing import Dict
 import logging
+import numbers
 
 from sqlalchemy.exc import IntegrityError
 
@@ -13,6 +14,26 @@ from data5580_hw.services.inference_service import inference_service
 from data5580_hw.services.database.database_client import db
 
 logger = logging.getLogger(__name__)
+
+
+def _expected_feature_count(loaded_model) -> int:
+    n_features = getattr(loaded_model, "n_features_in_", None)
+    if isinstance(n_features, numbers.Integral) and not isinstance(n_features, bool):
+        return int(n_features)
+
+    metadata = getattr(loaded_model, "metadata", None)
+    get_input_schema = getattr(metadata, "get_input_schema", None)
+    schema = get_input_schema() if callable(get_input_schema) else None
+    if schema is None or not getattr(schema, "inputs", None):
+        raise ValueError("Model does not define an input feature count.")
+
+    if callable(getattr(schema, "is_tensor_spec", None)) and schema.is_tensor_spec():
+        sizes = [size for size in schema.inputs[0].shape if size != -1]
+        if len(sizes) == 1:
+            return int(sizes[0])
+        raise ValueError("Model tensor input shape does not define a feature count.")
+
+    return len(schema.inputs)
 
 
 class PredictionService(object):
@@ -30,8 +51,7 @@ class PredictionService(object):
         prediction.model = model
 
         values = list(prediction.features.values()) if isinstance(prediction.features, dict) else list(prediction.features)
-        # expected = model.model.n_features_in_
-        expected = model._model.n_features_in_
+        expected = _expected_feature_count(model._model)
 
         if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in values):
             raise ValueError("Invalid input data: features must be numeric.")

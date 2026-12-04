@@ -8,14 +8,7 @@ class MLFlowGateway:
         self.models = {}
     def init_app(self, app):
         mlflow.set_tracking_uri(app.config["MLFLOW_TRACKING_URI"])
-
         self.models = app.config["MODELS"]
-
-        #for model in self.models.keys():
-            #for version in self.models[model].keys():
-                #flavor_ = self.models[model][version].get("flavor", 'pyfunc')
-                #self.models[model][version]["model"] = mlflow.pyfunc.load_model(self._get_model_uri(model, version), flavor=flavor_)
-                #model_config = self.models[model_name][version]
         for model_name, versions in self.models.items():
             for version, model_config in versions.items():
                 # 1. Use 'mlflow_flavor' from config.
@@ -25,6 +18,7 @@ class MLFlowGateway:
                 
                 # 2. Load the model with _load_models.
                 self.models[model_name][version]["model"] = self._load_models(uri, flavor)
+                
     def _get_model_uri(self, name, version):
         return f"models:/{name}/{version}"
 
